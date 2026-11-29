@@ -4,7 +4,7 @@
 
 <p>
 
-![Skills](https://img.shields.io/badge/Skills-10-7c3aed?style=flat-square)
+![Skills](https://img.shields.io/badge/Skills-12-7c3aed?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-10b981?style=flat-square)
 ![npx skills](https://img.shields.io/badge/npx-skills-black?style=flat-square&logo=npm)
 ![Maintained](https://img.shields.io/badge/Maintained-by_Chasen-0ea5e9?style=flat-square)
@@ -37,6 +37,8 @@
 | **📝 [chasen-skill-capture](./chasen-skill-capture/README.md)** | **可复用多步流程沉淀与仓库同步规矩**：当场写共享 Skill、按仓规开 PR 同步（不把 push 交 Pi、未成不谎报）、新 Bot 找现行 Eggbot | 沉淀团队复用流程时 | [→ README](./chasen-skill-capture/README.md) |
 | **🔧 [grokbot-pi-setup](./grokbot-pi-setup/README.md)** | 教 Grok Bot **装 Pi + 接任意模型 + 配跑完自动唤醒**，端到端验收 | 第一次让 Bot 派活给 Pi | [→ README](./grokbot-pi-setup/README.md) |
 | **🚚 [grokbot-pi-dispatch](./grokbot-pi-dispatch/README.md)** | **基于 `pi-task` 的队列派活与自动唤醒**：任务书五件事 → `--owner` 后台跑 → webhook 叫醒 → 验收 `ack` | 已装 `pi-task` 的 Grok Bot | [→ README](./grokbot-pi-dispatch/README.md) |
+| **🌳 [ast-grep](./ast-grep/README.md)** | 基于本地 `ast-grep` CLI 的 **AST 结构搜索与批量 Codemod 重写**（零常驻 MCP 税，Windows `pwsh` 适配） | 做结构化搜索 / 跨文件机械重构时 | [→ README](./ast-grep/README.md) |
+| **🗺️ [ast-grep-outline](./ast-grep-outline/README.md)** | 用 `ast-grep outline` **低开销摸底代码结构**：整文件读取前先看目录导出、依赖与成员行号 | 探索陌生目录 / 大文件前 | [→ README](./ast-grep-outline/README.md) |
 
 > 💡 每个 Skill 目录下都有独立 `README.md`，介绍**做什么、怎么装、怎么用**；`SKILL.md` 是给 Agent 看的执行契约。
 
@@ -61,6 +63,8 @@ npx skills add Chasen-Liao/Chasen-Skills --skill cli-dispatch --global --yes
 npx skills add Chasen-Liao/Chasen-Skills --skill chasen-skill-capture --global --yes
 npx skills add Chasen-Liao/Chasen-Skills --skill grokbot-pi-setup --global --yes
 npx skills add Chasen-Liao/Chasen-Skills --skill grokbot-pi-dispatch --global --yes
+npx skills add Chasen-Liao/Chasen-Skills --skill ast-grep --global --yes
+npx skills add Chasen-Liao/Chasen-Skills --skill ast-grep-outline --global --yes
 ```
 
 安装后，Pi / Antigravity 会在全局 skills 目录自动发现该 Skill，无需额外配置。
@@ -87,6 +91,8 @@ npx skills add Chasen-Liao/Chasen-Skills --skill x-analytics --global --yes
 | `chasen-skill-capture` | 教完可复用多步工作 / `记住这个流程` / `写成 skill` / 同类活第二次出现时自动触发 |
 | `grokbot-pi-setup` | `帮我配好 Pi 派活` / `按 grokbot-pi-setup 装一下` |
 | `grokbot-pi-dispatch` | 已装 `pi-task` 时超过两三步的执行活自动读 / `用 pi-task 派活` / `按 grokbot-pi-dispatch 派活` |
+| `ast-grep` | `用 ast-grep 搜代码` / `AST 结构搜索` / `批量重构` / `codemod 迁移` |
+| `ast-grep-outline` | `看文件结构` / `扫描目录导出` / `摸底代码结构` / `ast-grep outline` |
 
 ---
 
@@ -142,6 +148,15 @@ Chasen-Skills/
 │   └── README.md
 │
 ├── grokbot-pi-dispatch/         # 基于 pi-task 的队列派活与自动唤醒
+│   ├── SKILL.md
+│   └── README.md
+│
+├── ast-grep/                    # AST 结构搜索与批量 Codemod 重写（pwsh 适配）
+│   ├── SKILL.md
+│   ├── README.md
+│   └── references/rule_reference.md
+│
+├── ast-grep-outline/            # 低开销代码结构摸底（ast-grep outline）
 │   ├── SKILL.md
 │   └── README.md
 │
