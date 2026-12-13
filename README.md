@@ -128,7 +128,7 @@ Chasen-Skills/
 ├── chasen-x-writing/            # 𝕏 写稿：忠实润色优先，开头判断/痛点，中间去 AI，结尾讲完就停
 │   ├── SKILL.md
 │   ├── README.md
-│   ├── align.md / deliver.md / draft-types.md
+│   ├── align.md / deliver.md / draft-types.md / quote.md
 │   ├── plain-talk.md / traffic.md / voice-and-craft.md
 │   └── references/              # 风格指南、结构参考、10万+热帖结构
 │
