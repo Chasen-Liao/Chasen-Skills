@@ -1,0 +1,241 @@
+{
+  "title": "事件驱动架构 8 个核心要点",
+  "subtitle": "源自《软件架构基础：工程化方法》",
+  "author": "Mark Richards & Neal Ford",
+  "source": "整理自 @vineerpasam",
+  "theme": "clean-white",
+  "size": "1638x2048",
+  "takeawayLabel": "核心启发：",
+  "cover": {
+    "mode": "typo",
+    "eyebrow": "8 张图拆解 · 软件架构",
+    "title": "事件驱动架构\n8 个核心要点",
+    "story": {
+      "steps": [
+        { "label": "别干等", "status": "normal" },
+        { "label": "发事件", "status": "accent" },
+        { "label": "防丢消息", "status": "danger" },
+        { "label": "分清边界", "status": "accent" }
+      ],
+      "caption": "源自《软件架构基础：工程化方法》事件驱动章节要点"
+    }
+  },
+  "cards": [
+    {
+      "kicker": "异步削峰",
+      "title": "1. 别再让用户干等了。",
+      "bullets": [
+        "有人发了一条评论。你的应用要检查违禁词、辱骂和跑题灌水。这一步要花 3 秒，用户只能盯着转圈加载。",
+        "现在把评论放进队列，立刻回复“已收到”。用户只需要等 25 毫秒，而不是 3,100 毫秒。",
+        "检查本身还是 3 秒。你没有让应用真正变快，但用起来感觉快得多。",
+        "代价是：“已收到”不等于“已成功”。如果评论被拒，得再回头通知用户。"
+      ],
+      "diagram": {
+        "type": "latency-compare",
+        "top": {
+          "title": "用户干等所有步骤完成",
+          "barLabel": "等待：3,100 ms"
+        },
+        "bottom": {
+          "title": "用户提交完就离开",
+          "fastLabel": "25 ms",
+          "fastWidth": 12,
+          "fastNote": "用户已经走了",
+          "backgroundLabel": "检查照常运行：3,000 ms",
+          "backgroundNote": "同样的活，同样的速度，\n只是没人站在那儿等了"
+        }
+      },
+      "takeaway": "如果用户只需要一句“已收到”，就别让他们干等后台把活干完。",
+      "note": "发帖、转码、发邮件等耗时操作，先入队确认再异步通知。"
+    },
+    {
+      "kicker": "命令 vs 事件",
+      "title": "2. 说明发生了什么，而不是命令它做什么。",
+      "bullets": [
+        "“发邮件”是一条命令（command）。它明确指向某个服务，那个服务必须去执行。",
+        "“订单已创建”是一个事件（event）。它已经发生了。谁都可以响应它，也可以忽略它。",
+        "所以，哪怕现在还没人在听，也要把事情广播出去。下个月积分系统上线，直接开始监听就行了。"
+      ],
+      "diagram": {
+        "type": "fanout",
+        "variant": "compare",
+        "command": {
+          "title": "命令（command）",
+          "from": "结账",
+          "arrowLabel": "发邮件",
+          "to": "邮件"
+        },
+        "event": {
+          "title": "事件（event）",
+          "from": "结账",
+          "hub": "订单已创建",
+          "targets": [
+            { "label": "邮件" },
+            { "label": "支付" },
+            { "label": "库存" },
+            { "label": "积分系统", "dashed": true }
+          ],
+          "note": "后来新增，\n结账代码一行不用改"
+        }
+      },
+      "takeaway": "命令指示某个服务做事；事件让你不改旧代码就能接入新服务。",
+      "note": "命名事件一律用过去式（OrderCreated），避免写成动词指令（SendEmail）。"
+    },
+    {
+      "kicker": "Broker 模式",
+      "title": "3. 没人统筹，就像一场接力赛。",
+      "bullets": [
+        "这叫经纪人模式（Broker）。每个服务干完自己的活、广播出去，然后继续往下走，就像接力赛跑者交接棒。",
+        "它非常快，每个模块也都能各自独立演进和扩容。",
+        "但如果支付崩了，没人会察觉。库存照样扣了，用户照样收到了一封客气的确认邮件。",
+        "没人知道这笔订单卡在哪一步，也就没人能重启它。"
+      ],
+      "diagram": {
+        "type": "fanout",
+        "variant": "tree",
+        "source": "结账",
+        "hub": "订单已创建",
+        "targets": [
+          { "label": "邮件", "note": "“感谢下单！”" },
+          {
+            "label": "支付",
+            "status": "danger",
+            "crossed": true,
+            "note": "已崩溃",
+            "followUp": "打包永远不会开始，\n且没人知道它卡住了"
+          },
+          { "label": "库存", "note": "已扣减库存" }
+        ]
+      },
+      "takeaway": "追求速度很合适；但要确认整件事跑完，它就不行了。",
+      "note": "用 Broker 时务必补上端到端追踪 ID 和超时告警，避免静默卡单。"
+    },
+    {
+      "kicker": "Mediator 模式",
+      "title": "4. 或者，让一个服务来统筹全局。",
+      "bullets": [
+        "这叫中介者模式（Mediator）。一个协调者掌握所有步骤，由它告诉每个服务什么时候开始干活。",
+        "如果银行卡过期了，它会停下来、记下当前进度，等付款修好后再从这里继续往下走。",
+        "代价是：速度更慢、模块间耦合更重，而且协调者本身可能变成瓶颈。"
+      ],
+      "diagram": {
+        "type": "hub-spoke",
+        "hub": "协调者\n掌握每一个步骤",
+        "nodes": [
+          { "step": 1, "label": "创建订单", "status": "done", "note": "已完成" },
+          { "step": 2, "label": "支付", "status": "danger", "note": "卡已过期" },
+          { "step": 3, "label": "打包", "status": "muted" },
+          { "step": 4, "label": "发货", "status": "muted" }
+        ],
+        "bottomNote": "“停在第 2 步了，\n稍后从这里继续。”"
+      },
+      "takeaway": "要速度选 Broker，要掌控选 Mediator，也可以两者混用。",
+      "note": "涉及钱和状态机的主链路用 Mediator，旁路通知/统计继续走 Broker。"
+    },
+    {
+      "kicker": "容错与死信",
+      "title": "5. 别让一条坏消息堵死整条队伍。",
+      "bullets": [
+        "一笔买股票的订单在纯数字字段写了“8756 SHARES”，代码直接崩了。",
+        "如果 Worker 停下来死磕它，后面排的所有消息都得跟着干等。",
+        "所以它把坏消息丢给错误处理器，自己接着处理下一条。处理器修好就放回队列，修不好就交给人看。",
+        "代价是：修好的消息顺序就乱了。如果顺序很关键，就先挂起这个账户的其他消息，等它修完再放行。"
+      ],
+      "diagram": {
+        "type": "queue-dlq",
+        "queueLabel": "队列",
+        "items": ["3", "6", "5", "4"],
+        "workerLabel": "Worker\n继续往下处理",
+        "errorArrowLabel": "3 出错了",
+        "handlerLabel": "错误处理器\n尝试修复",
+        "requeueLabel": "修好了：重新排到队尾",
+        "fallbackArrowLabel": "修不好",
+        "fallbackLabel": "交由人工处理"
+      },
+      "takeaway": "把问题转交出去，让整条流水线继续往前走。",
+      "note": "给消费者配置死信队列（DLQ）与重试上限，并保留原始消息供人工排查。"
+    },
+    {
+      "kicker": "消息可靠性",
+      "title": "6. 一条消息可能在三个地方弄丢。",
+      "bullets": [
+        "去队列的路上、在 Worker 手里，或者写进数据库的路上。",
+        "默认情况下，很多队列在 Worker 刚取走消息的那一刻就把它删了。一旦 Worker 崩溃，消息就彻底没了。",
+        "每个漏洞都有简单解法，常见队列工具早就内置了，打开就行。"
+      ],
+      "diagram": {
+        "type": "pipeline-risks",
+        "stages": [
+          { "label": "发送方" },
+          { "label": "队列", "status": "accent" },
+          { "label": "Worker" },
+          { "label": "数据库" }
+        ],
+        "riskHeader": "怎么丢的",
+        "fixHeader": "怎么保住",
+        "risks": [
+          { "step": 1, "risk": "队列宕机了", "fix": "队列先落盘再确认" },
+          { "step": 2, "risk": "Worker 崩溃了", "fix": "干完活之前先保留" },
+          { "step": 3, "risk": "写入数据库失败", "fix": "落库成功后再删除" }
+        ]
+      },
+      "takeaway": "在结果安全落盘之前，绝对不要删除消息。",
+      "note": "开启持久化 + 手动 ACK，同时确保下游消费幂等，防止重试写重数据。"
+    },
+    {
+      "kicker": "请求 / 回复",
+      "title": "7. 有时候，你确实需要一个答复。",
+      "bullets": [
+        "你买了一本书，现在就要拿到订单号。光靠一个事件可拿不回这个号。",
+        "那就用两个队列：一个用来提问，一个用来等回复。",
+        "你的消息带一个编号，比如 124。回复也带着同样的编号，于是你跳过别人的回复，只拿回自己的那条。",
+        "这个编号就叫关联 ID（correlation ID）。"
+      ],
+      "diagram": {
+        "type": "req-reply",
+        "requestQueueLabel": "请求队列",
+        "requestLabel": "消息 124",
+        "leftBox": "结账服务\n等待 124",
+        "rightBox": "订单服务",
+        "replyQueueLabel": "回复队列",
+        "skippedReplies": ["回复 120", "回复 122"],
+        "matchedReply": "回复 124",
+        "returnNote": "“那条是我的”"
+      },
+      "takeaway": "只要在等回复，两个服务就又绑一起了。非不得已别用。",
+      "note": "如果调用方一直同步阻塞等回复，优先评估直接 HTTP/RPC 是否更简单。"
+    },
+    {
+      "kicker": "适用边界",
+      "title": "8. 什么时候别用事件驱动。",
+      "bullets": [
+        "只是想查一下用户资料？直接请求就行。简单查询不需要绕事件。",
+        "用了事件驱动，应用各部分数据会短暂不一致，最终追平，但非立刻。",
+        "它也更难测试。作者给它的速度、扩展性和容错打了高分，但给简单性和可测试性打了低分。"
+      ],
+      "diagram": {
+        "type": "two-col-compare",
+        "left": {
+          "title": "直接请求（request）",
+          "items": [
+            "显示我的资料",
+            "查我最近的订单",
+            "你需要确切知道\n每一步发生了什么"
+          ],
+          "caption": "好测试，\n流程完全在你手里"
+        },
+        "right": {
+          "title": "使用事件（event）",
+          "items": [
+            "来了新订单",
+            "有人出了新报价",
+            "多个模块要响应，\n且流量波动剧烈"
+          ],
+          "caption": "又快又好扩展，\n但难测也难调试"
+        }
+      },
+      "takeaway": "一件事需要多模块同时响应时用事件，否则直接请求。",
+      "note": "别为了“看起来架构高级”而上消息队列，先判断是不是真需要解耦或削峰。"
+    }
+  ]
+}
