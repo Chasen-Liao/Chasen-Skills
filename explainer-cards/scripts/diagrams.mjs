@@ -1,6 +1,6 @@
 // 14 reusable parameterized SVG diagram primitives for 4:5 technical explainer cards.
 // Every color binds to CSS custom properties declared in themes/*.css so one deck.json
-// renders identically across clean-white and warm-editorial skins.
+// renders identically across clean-white, warm-editorial, and whiteboard-notes skins.
 
 export function esc(value) {
   return String(value ?? "")

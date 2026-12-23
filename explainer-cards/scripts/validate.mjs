@@ -3,7 +3,7 @@ import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { DIAGRAM_RENDERERS } from "./diagrams.mjs";
 
-const VALID_THEMES = new Set(["clean-white", "warm-editorial"]);
+const VALID_THEMES = new Set(["clean-white", "warm-editorial", "whiteboard-notes"]);
 const VALID_SIZES = new Set(["1638x2048", "1080x1350"]);
 const VALID_DIAGRAMS = new Set(Object.keys(DIAGRAM_RENDERERS));
 

@@ -1,6 +1,6 @@
 # 14 个 SVG 图示原语选型指南
 
-所有原语定义在 `scripts/diagrams.mjs`，均自动绑定皮肤 CSS 变量（`clean-white` / `warm-editorial`）。文字内可用 `\n` 手动换行。
+所有原语定义在 `scripts/diagrams.mjs`，均自动绑定皮肤 CSS 变量（`clean-white` / `warm-editorial` / `whiteboard-notes`）。文字内可用 `\n` 手动换行。
 
 ## A. v0.2 新增（大白话故事型）
 
