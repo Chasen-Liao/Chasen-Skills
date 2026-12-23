@@ -1,0 +1,107 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/explainer-cards-skill/deck.schema.json",
+  "title": "Explainer Cards Deck Manifest",
+  "type": "object",
+  "required": ["title", "theme", "cards"],
+  "additionalProperties": false,
+  "properties": {
+    "title": { "type": "string", "minLength": 1 },
+    "subtitle": { "type": "string" },
+    "author": { "type": "string" },
+    "source": { "type": "string" },
+    "footerLabel": { "type": "string" },
+    "theme": { "type": "string", "enum": ["clean-white", "warm-editorial", "whiteboard-notes"] },
+    "size": { "type": "string", "enum": ["1638x2048", "1080x1350"], "default": "1638x2048" },
+    "takeawayLabel": { "type": "string", "default": "核心启发：" },
+    "showPageMeta": { "type": "boolean" },
+    "showNote": { "type": "boolean" },
+    "cover": {
+      "type": "object",
+      "required": ["mode"],
+      "properties": {
+        "mode": { "type": "string", "enum": ["image", "typo"] },
+        "image": { "type": "string" },
+        "alt": { "type": "string" },
+        "objectPosition": { "type": "string", "default": "center center" },
+        "marginTop": { "type": "number", "default": -10 },
+        "eyebrow": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": "string" },
+        "author": { "type": "string" },
+        "story": {
+          "type": "object",
+          "properties": {
+            "steps": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 4,
+              "items": {
+                "type": "object",
+                "required": ["label"],
+                "properties": {
+                  "label": { "type": "string" },
+                  "status": { "type": "string", "enum": ["normal", "accent", "danger", "muted"] }
+                }
+              }
+            },
+            "caption": { "type": "string" }
+          }
+        },
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "accentColor": { "type": "string" }
+      }
+    },
+    "cards": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["title", "bullets", "diagram", "takeaway"],
+        "properties": {
+          "kicker": { "type": "string" },
+          "title": { "type": "string", "minLength": 1 },
+          "bullets": {
+            "type": "array",
+            "minItems": 2,
+            "maxItems": 5,
+            "items": { "type": "string", "minLength": 1 }
+          },
+          "diagram": {
+            "type": "object",
+            "required": ["type"],
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "latency-compare",
+                  "fanout",
+                  "hub-spoke",
+                  "queue-dlq",
+                  "pipeline-risks",
+                  "req-reply",
+                  "two-col-compare",
+                  "roles-row",
+                  "event-outcomes",
+                  "two-to-one-merge",
+                  "auth-guard",
+                  "room-group",
+                  "timeline-outcomes",
+                  "stored-vs-steps"
+                ]
+              }
+            },
+            "additionalProperties": true
+          },
+          "takeaway": { "type": "string", "minLength": 1 },
+          "takeawayLabel": { "type": "string" },
+          "note": { "type": "string" },
+          "noteLabel": { "type": "string" }
+        }
+      }
+    }
+  }
+}

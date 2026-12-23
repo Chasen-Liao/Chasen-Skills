@@ -1,0 +1,214 @@
+{
+  "title": "Pi Roam\n到底是怎么跑的？",
+  "subtitle": "关掉电脑、换手机看、AI 中途崩了——\n你远程启动的网站，为什么还活着？",
+  "author": "@your-handle",
+  "source": "基于 Pi Roam 快照 ee5a7742",
+  "footerLabel": "Pi Roam 大白话拆解",
+  "theme": "clean-white",
+  "size": "1638x2048",
+  "takeawayLabel": "核心启发：",
+  "cover": {
+    "mode": "typo",
+    "eyebrow": "8 张图大白话拆解 · 不讲源码黑话",
+    "story": {
+      "steps": [
+        { "label": "电脑关网页", "status": "normal" },
+        { "label": "AI 突然崩了", "status": "danger" },
+        { "label": "手机连回", "status": "normal" },
+        { "label": "还在跑", "status": "accent" }
+      ],
+      "caption": "顺着同一个 npm run dev 的故事，一张一张看懂"
+    }
+  },
+  "cards": [
+    {
+      "title": "1. 干活的，其实有四个分开的地方。",
+      "bullets": [
+        "你在网页里说一句：“帮我在远程服务器上跑 npm run dev。”",
+        "这件事不是全挤在浏览器里，而是交给四个分开跑的角色分工完成。",
+        "它们各自是独立的程序，任何一个卡住，不会把另外三个一起拖死。"
+      ],
+      "diagram": {
+        "type": "roles-row",
+        "roles": [
+          { "title": "网页 / 手机", "desc": "你发指令\n盯终端画面", "tag": "负责看" },
+          { "title": "总管家", "desc": "接连接、记清单\n(Pi Server)", "tag": "负责管", "status": "accent" },
+          { "title": "AI 员工", "desc": "思考、调工具\n(Worker)", "tag": "负责想" },
+          { "title": "远程机器", "desc": "真跑命令的地方\n(pi-env)", "tag": "负责跑", "status": "accent" }
+        ],
+        "caption": "下面几张图，只讲这四个角色怎么配合、怎么防摔。"
+      },
+      "takeaway": "先记住一句话——谁看、谁管、谁想、谁跑，全拆开了。"
+    },
+    {
+      "title": "2. 关掉电脑网页，网站为什么没停？",
+      "bullets": [
+        "如果把网站绑在浏览器标签页上，你一关电脑，服务就跟着死了。",
+        "Pi Roam 把寿命拆开算：关网页只断视线，AI 闲 5 分钟才下班。",
+        "网站归远程机器管，所以随时能拿手机连回来看。"
+      ],
+      "diagram": {
+        "type": "event-outcomes",
+        "leftHeader": "发生了什么",
+        "rightHeader": "结果会怎样",
+        "rows": [
+          { "event": "关掉电脑或手机网页", "outcome": "网站照跑，换手机还能看", "status": "accent" },
+          { "event": "AI 员工闲满 5 分钟", "outcome": "AI 先下班，网站依然照跑", "status": "accent" },
+          { "event": "远程机器直接关机", "outcome": "服务真没了，谁也救不回", "status": "danger" }
+        ],
+        "caption": "另注意：点「归档会话」会真的把终端一起关掉。"
+      },
+      "takeaway": "想让服务活得久，就别把它和浏览器绑成同一条命。"
+    },
+    {
+      "title": "3. 看屏幕和敲命令，走的是两条路。",
+      "bullets": [
+        "你的网页需要一直盯着终端画面——就像开着一场不关的直播。",
+        "AI 员工只是偶尔伸手做个动作：开终端、敲命令、读两行输出。",
+        "Pi Roam 给你们开了两扇不同的门，但门后指着同一个终端。"
+      ],
+      "diagram": {
+        "type": "two-to-one-merge",
+        "top": {
+          "from": "你的网页",
+          "fromSub": "一直盯着看",
+          "via": "直播窗",
+          "viaSub": "自动推列表和画面\n(Terminals)"
+        },
+        "bottom": {
+          "from": "AI 员工",
+          "fromSub": "偶尔发一次指令",
+          "via": "遥控器",
+          "viaSub": "开 / 发按键 / 读输出\n(TerminalTools)"
+        },
+        "target": {
+          "title": "同一个终端",
+          "sub": "npm run dev\n底层共用宿主"
+        },
+        "caption": "这套跨进程同步机制，在 Pi Roam 里叫 Chord。"
+      },
+      "takeaway": "给看的人留直播间，给干活的留遥控器，底层共用一台机器。"
+    },
+    {
+      "title": "4. 一个插件，像一套“前中后”三件套。",
+      "bullets": [
+        "「终端」只是一个插件，但它同时要在网页、总管家和 AI 里出现。",
+        "Pi Roam 把它切成三份：网页那份画侧栏，总管家那份管终端，AI 那份给工具。",
+        "更新插件时只会分发给对应角色，不会顺手关停远程机器上的服务。"
+      ],
+      "diagram": {
+        "type": "fanout",
+        "variant": "tree",
+        "source": "「终端」插件目录",
+        "hub": "按运行位置自动拆给三方",
+        "targets": [
+          { "label": "装到网页", "note": "多出终端侧栏" },
+          { "label": "装到总管家", "status": "accent", "note": "真正管理终端" },
+          { "label": "装到 AI 员工", "note": "多出开终端工具" }
+        ],
+        "caption": "就像连锁店：菜单、收银、后厨各拿各的那一份。"
+      },
+      "takeaway": "加新功能不用改主框架，而且只需要提供它用到的那几份。"
+    },
+    {
+      "title": "5. 就算偷猜到编号，也碰不到别人的终端。",
+      "bullets": [
+        "假如同时有两个 AI：A 在改项目甲，B 在改项目乙。",
+        "就算 B 猜到了 A 的编号，发消息假装自己是 A，总管家也不会信。",
+        "它只认“你从哪条连接进来”；没有操作权限的人，按键直接丢掉。"
+      ],
+      "diagram": {
+        "type": "auth-guard",
+        "bad": {
+          "title": "✕ 只信请求里填的名字",
+          "actor": "AI 员工 B",
+          "claim": "假装报：“我是 A”",
+          "target": "A 的终端",
+          "result": "被骗越权敲命令"
+        },
+        "good": {
+          "title": "✓ 只认连接自带的门禁卡",
+          "actor": "AI 员工 B",
+          "gate": "门禁核验",
+          "gateSub": "卡上写着是 B",
+          "target": "A 的终端",
+          "result": "直接拦下，碰不到"
+        },
+        "caption": "只读观众就算强行发按键，总管家也会当场丢掉。"
+      },
+      "takeaway": "权限只能绑在门禁身份上，永远别信请求里报的名字。"
+    },
+    {
+      "title": "6. 四个 AI 干活，其实挤在同一间屋里。",
+      "bullets": [
+        "主 AI 可以再叫三个帮手，分别去查入口代码、依赖配置和测试用例。",
+        "每个帮手都有自己的聊天记录，互不串话，还能各自选不同模型。",
+        "但四个 AI 都在同一个进程里——进程一崩，四个人会一起停顿。"
+      ],
+      "diagram": {
+        "type": "room-group",
+        "boundaryTitle": "同一个 AI 进程（Worker A）· 共用一盏灯",
+        "lead": { "title": "主 AI", "sub": "分派任务、汇总结论" },
+        "members": [
+          { "title": "帮手 1", "sub": "查入口代码" },
+          { "title": "帮手 2", "sub": "查依赖配置" },
+          { "title": "帮手 3", "sub": "查测试用例" }
+        ],
+        "caption": "想找另一个会话的 AI 聊天？得走跨会话传话通道。"
+      },
+      "takeaway": "子 Agent 隔开了聊天草稿纸，但没隔开进程故障。"
+    },
+    {
+      "title": "7. 崩在半路，会不会再跑一遍命令？",
+      "bullets": [
+        "最危险的瞬间：npm run dev 已经启动，AI 还没收到“好了”就崩了。",
+        "解决思路很朴素：开终端前先领一张唯一号码牌（比如 #124）。",
+        "重启后拿着 #124 去问总管家，就能决定是接回、停下还是新开。"
+      ],
+      "diagram": {
+        "type": "timeline-outcomes",
+        "steps": [
+          { "title": "① 领号码牌 #124", "sub": "写入检查点", "status": "accent" },
+          { "title": "② 远端已开终端", "sub": "服务其实在跑了", "status": "normal" },
+          { "title": "③ AI 突然崩了", "sub": "还没收到返回值", "status": "danger" }
+        ],
+        "dividerTitle": "重启后拿着 #124 去问总管家，分三种情况：",
+        "outcomes": [
+          { "when": "只有 AI 崩了，管家还在", "result": "认出 #124 → 直接接回原终端，不重跑", "status": "accent" },
+          { "when": "总管家也重启了", "result": "结果不确定 → 拒绝盲目重跑，先查现场", "status": "danger" },
+          { "when": "AI 自己重新发起一次", "result": "变成新号码 #125 → 旧牌就管不住了", "status": "muted" }
+        ]
+      },
+      "takeaway": "防重跑靠的不是喊“重试”，而是不变的号码牌。"
+    },
+    {
+      "title": "8. 手机中途连回，屏幕画面从哪来？",
+      "bullets": [
+        "终端每秒刷日志，全存会爆，所以管家只存名册不存日志。",
+        "手机连回时，先发当前屏幕快照，再一行行推新输出。",
+        "如果中途断网或管家重启，就靠远程机器保留的输出重新接上画面。"
+      ],
+      "diagram": {
+        "type": "stored-vs-steps",
+        "left": {
+          "title": "总管家硬盘里",
+          "items": [
+            { "label": "✓ 有哪些终端（名册）", "status": "accent" },
+            { "label": "✓ 号码牌（比如 #124）", "status": "accent" },
+            { "label": "✕ 不存刷屏日志", "status": "danger" }
+          ]
+        },
+        "right": {
+          "title": "手机连回来时",
+          "steps": [
+            { "label": "1. 先发当前屏幕快照", "status": "normal" },
+            { "label": "2. 再实时推新日志", "status": "normal" },
+            { "label": "3. 断网恢复接着看", "status": "accent" }
+          ]
+        },
+        "callout": "记住：恢复的是当前画面，不代表从头到尾的历史日志都永久保存了。"
+      },
+      "takeaway": "只把关键名册存进硬盘，实时画面等有人看时再重新接上。"
+    }
+  ]
+}

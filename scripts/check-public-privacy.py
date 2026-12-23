@@ -178,7 +178,11 @@ def main(argv: list[str]) -> int:
                 label = str(path.resolve().relative_to(REPO_ROOT))
             except ValueError:
                 label = str(path)
-            hits.extend(scan_text(label, text))
+            file_hits = scan_text(label, text)
+            # Third-party SIL OFL font licenses keep foundry contact emails.
+            if path.name.startswith("OFL-") and path.suffix == ".txt":
+                file_hits = [hit for hit in file_hits if hit[2] != "EMAIL"]
+            hits.extend(file_hits)
 
     if hits:
         print(f"Found {len(hits)} potential privacy/secret issue(s):")
