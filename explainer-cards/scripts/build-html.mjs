@@ -5,12 +5,29 @@ import { esc, renderDiagram, renderStoryStrip } from "./diagrams.mjs";
 
 const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+const WHITEBOARD_FILTER = `<svg class="wb-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <filter id="wb-rough" x="-8%" y="-8%" width="116%" height="116%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/>
+      <feDisplacementMap in="SourceGraphic" scale="1.35"/>
+    </filter>
+  </defs>
+</svg>`;
+
 export function loadThemeCss(themeName) {
   const cssPath = path.join(REPO_ROOT, "themes", `${themeName}.css`);
   if (!fs.existsSync(cssPath)) {
     throw new Error(`Theme stylesheet not found: ${cssPath}`);
   }
-  return fs.readFileSync(cssPath, "utf8");
+  const cssDir = path.dirname(cssPath);
+  return fs.readFileSync(cssPath, "utf8").replace(/url\((['"]?)([^'")]+)\1\)/g, (match, _q, rawUrl) => {
+    if (/^(data:|https?:|file:|\/\/|#)/i.test(rawUrl)) return match;
+    const abs = path.resolve(cssDir, rawUrl);
+    if (!fs.existsSync(abs)) {
+      throw new Error(`Theme asset not found: ${abs}`);
+    }
+    return `url("${pathToFileURL(abs).href}")`;
+  });
 }
 
 function sizeOverrideCss(size) {
@@ -23,7 +40,8 @@ body { width: 819px !important; height: 1024px !important; transform: scale(${sc
   return "";
 }
 
-function wrapHtml({ title, css, bodyClass = "", size = "1638x2048", bodyHtml }) {
+function wrapHtml({ title, css, bodyClass = "", size = "1638x2048", bodyHtml, theme = "" }) {
+  const chrome = theme === "whiteboard-notes" ? `${WHITEBOARD_FILTER}\n` : "";
   return `<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -35,13 +53,13 @@ ${sizeOverrideCss(size)}
 </style>
 </head>
 <body class="${esc(bodyClass)}">
-${bodyHtml}
+${chrome}${bodyHtml}
 </body>
 </html>
 `;
 }
 
-export function buildCoverHtml(deck, deckDir, themeCss, size) {
+export function buildCoverHtml(deck, deckDir, themeCss, size, theme = "") {
   const cover = deck.cover;
   if (cover.mode === "image") {
     const absImg = path.resolve(deckDir, cover.image);
@@ -52,6 +70,7 @@ export function buildCoverHtml(deck, deckDir, themeCss, size) {
       title: cover.title ?? deck.title,
       css: themeCss,
       size,
+      theme,
       bodyHtml: `<div class="cover-image" data-kind="cover-image">
   <img src="${esc(imgUrl)}" alt="${esc(cover.alt ?? deck.title)}" style="object-position:${esc(objPos)};margin-top:${marginTop}px;">
 </div>`,
@@ -80,6 +99,7 @@ export function buildCoverHtml(deck, deckDir, themeCss, size) {
     title: cover.title ?? deck.title,
     css: themeCss,
     size,
+    theme,
     bodyHtml: `<div class="cover-typo" data-kind="cover-typo">
   <div class="cover-eyebrow"${accentStyle}>${esc(cover.eyebrow ?? `${deck.cards.length} 张图拆解`)}</div>
   <div class="cover-main">
@@ -96,7 +116,7 @@ export function buildCoverHtml(deck, deckDir, themeCss, size) {
   });
 }
 
-export function buildCardHtml(deck, card, index, total, themeCss, size) {
+export function buildCardHtml(deck, card, index, total, themeCss, size, theme = "") {
   const metaParts = [`${index + 1} / ${total}`];
   if (card.kicker) metaParts.push(card.kicker);
   const metaText = metaParts.join(" · ");
@@ -116,6 +136,7 @@ export function buildCardHtml(deck, card, index, total, themeCss, size) {
     css: themeCss,
     bodyClass: classes.join(" "),
     size,
+    theme,
     bodyHtml: `<div class="card" data-kind="card">
   <div class="top-section">
     <div class="meta">${esc(metaText)}</div>
@@ -149,14 +170,14 @@ export function buildDeckHtmlFiles(deck, deckDir, htmlOutDir, options = {}) {
 
   if (deck.cover) {
     const file = path.join(htmlOutDir, `page-${String(pageNum).padStart(2, "0")}.html`);
-    fs.writeFileSync(file, buildCoverHtml(deck, deckDir, themeCss, size), "utf8");
+    fs.writeFileSync(file, buildCoverHtml(deck, deckDir, themeCss, size, theme), "utf8");
     entries.push({ page: pageNum, kind: "cover", html: file });
     pageNum++;
   }
 
   deck.cards.forEach((card, i) => {
     const file = path.join(htmlOutDir, `page-${String(pageNum).padStart(2, "0")}.html`);
-    fs.writeFileSync(file, buildCardHtml(deck, card, i, deck.cards.length, themeCss, size), "utf8");
+    fs.writeFileSync(file, buildCardHtml(deck, card, i, deck.cards.length, themeCss, size, theme), "utf8");
     entries.push({ page: pageNum, kind: "card", title: card.title, html: file });
     pageNum++;
   });

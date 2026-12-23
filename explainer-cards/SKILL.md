@@ -3,8 +3,8 @@ name: explainer-cards
 description: >-
   Generate deterministic 4:5 portrait plain-language technical explainer card
   carousels (1638x2048 or 1080x1350 PNGs) using deck.json manifests, 14
-  parameterized SVG diagram primitives, 2 full-height CSS themes (clean-white
-  and warm-editorial), and headless Chrome rendering with fail-closed CDP QA.
+  parameterized SVG diagram primitives, 3 full-height CSS themes (clean-white,
+  warm-editorial, and whiteboard-notes), and headless Chrome rendering with fail-closed CDP QA.
   触发语：做 4:5 信息图、大白话拆解卡片、技术图解轮播、拆书卡片、把这篇/这段做成图解卡片、
   翻成中文图解卡片。
 license: MIT
@@ -13,7 +13,7 @@ compatibility: >-
   Chromium, or Microsoft Edge. Zero npm dependencies.
 metadata:
   author: Chasen-Liao
-  version: "0.1.0"
+  version: "0.2.0"
   category: workflow
 ---
 
@@ -45,8 +45,9 @@ metadata:
    ```bash
    node <skill-dir>/scripts/render.mjs <path/to/deck.json> --out <output-dir> --qa
    ```
-   - 可选覆盖：`--theme clean-white|warm-editorial`、`--size 1638x2048|1080x1350`、`--no-qa`、`--keep-html`。
-   - 零 npm 依赖，自动探测 macOS / Windows / Linux 下的 Chrome / Chromium / Edge；`--qa` 通过 CDP 实测溢出、SVG 裁切、底部过紧/空洞与中文孤字尾行。
+   - 可选覆盖：`--theme clean-white|warm-editorial|whiteboard-notes`、`--size 1638x2048|1080x1350`、`--no-qa`、`--keep-html`。
+   - `whiteboard-notes` 为白板手绘笔记皮肤：灰框 + 顶部马克笔槽、绿色对勾要点、便利贴 takeaway。拉丁文用捆绑的 Kalam，中文用捆绑的 Long Cang（手写体）；Patrick Hand SC 仅作拉丁 fallback，且排在 Kalam 之后，避免正文被 small caps 吃掉。Noto Sans CJK SC 继续作为系统兜底。
+   - 零 npm 依赖，自动探测 macOS / Windows / Linux 下的 Chrome / Chromium / Edge；`--qa` 通过 CDP 实测溢出、SVG 裁切、底部过紧/空洞与中文孤字尾行。PNG 导出同样走 CDP `Page.captureScreenshot`（避免部分环境 `Chrome --screenshot` 挂起）。
 5. **人工终检（可读性 + 像素）**
    - 用本地图片查看工具**逐张**回看输出的 `page-*.png`。
    - 同时过两关：**没看过原文的人能否 5 秒看懂**；**无孤字尾行、无文字贴框边、无箭头压字、语义色一致**。
