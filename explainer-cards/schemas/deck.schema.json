@@ -11,7 +11,7 @@
     "author": { "type": "string" },
     "source": { "type": "string" },
     "footerLabel": { "type": "string" },
-    "theme": { "type": "string", "enum": ["clean-white", "warm-editorial"] },
+    "theme": { "type": "string", "enum": ["clean-white", "warm-editorial", "whiteboard-notes"] },
     "size": { "type": "string", "enum": ["1638x2048", "1080x1350"], "default": "1638x2048" },
     "takeawayLabel": { "type": "string", "default": "核心启发：" },
     "showPageMeta": { "type": "boolean" },

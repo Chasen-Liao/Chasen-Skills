@@ -33,7 +33,7 @@
 | **🎨 [personal-ip-builder](./personal-ip-builder/README.md)** | 照片、参考图或纯文字 → **多画风锁定 `master` 后出数字资产卡**，打包三模式配图 Skill | 做个人 IP 真源 / 配图 skill | [→ README](./personal-ip-builder/README.md) |
 | **✍️ [chasen-x-writing](./chasen-x-writing/README.md)** | 把口述、想法和素材写成 **Chasen 口吻的 𝕏 帖**；忠实润色优先，开头落在判断或痛点，中间去说明书和 AI 腔，结尾讲完就停 | 写 𝕏 / 改稿 | [→ README](./chasen-x-writing/README.md) |
 | **🖌️ [chasen-ip-tutorial-illustrations](./chasen-ip-tutorial-illustrations/README.md)** | 内置 Chasen 角色素材，**教程 / 信息图 / 封面** 三种模式；画幅由出图时指定 | 教程作者 / AI Builder | [→ README](./chasen-ip-tutorial-illustrations/README.md) |
-| **🃏 [explainer-cards](./explainer-cards/README.md)** | 零依赖 **4:5 大白话技术图解轮播**：14 个参数化 SVG 原语 + 2 套满版皮肤 + Chrome CDP Fail-Closed QA | 做技术拆解 / 拆书轮播图 | [→ README](./explainer-cards/README.md) |
+| **🃏 [explainer-cards](./explainer-cards/README.md)** | 零依赖 **4:5 大白话技术图解轮播**：14 个参数化 SVG 原语 + 3 套满版皮肤 + Chrome CDP Fail-Closed QA | 做技术拆解 / 拆书轮播图 | [→ README](./explainer-cards/README.md) |
 | **🚦 [cli-dispatch](./cli-dispatch/README.md)** | **共用电脑 `pi-task` 派活与同轮验收**：平台要求优先、`--owner` 隔离、同回合阻塞等待验收 `ack`，webhook 仅兜底 | 共用主机派活给 Pi 的 Bot | [→ README](./cli-dispatch/README.md) |
 | **📝 [chasen-skill-capture](./chasen-skill-capture/README.md)** | **可复用多步流程沉淀与仓库同步规矩**：当场写共享 Skill、按仓规开 PR 同步（不把 push 交 Pi、未成不谎报）、新 Bot 找现行 Eggbot | 沉淀团队复用流程时 | [→ README](./chasen-skill-capture/README.md) |
 | **🔧 [grokbot-pi-setup](./grokbot-pi-setup/README.md)** | 教 Grok Bot **装 Pi + 接任意模型 + 配跑完自动唤醒**，端到端验收 | 第一次让 Bot 派活给 Pi | [→ README](./grokbot-pi-setup/README.md) |
