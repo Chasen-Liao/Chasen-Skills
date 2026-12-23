@@ -1,0 +1,399 @@
+/* whiteboard-notes — 白板手绘笔记
+   Latin: Kalam. Chinese: Long Cang (Patrick Hand SC has no CJK glyphs;
+   it is kept only as a Latin fallback after Kalam so body copy never
+   collapses into small caps). Bundled under assets/fonts/. */
+
+@font-face {
+  font-family: "Kalam";
+  src: url("../assets/fonts/Kalam-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Kalam";
+  src: url("../assets/fonts/Kalam-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Long Cang";
+  src: url("../assets/fonts/LongCang-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+@font-face {
+  font-family: "Patrick Hand SC";
+  src: url("../assets/fonts/PatrickHandSC-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: block;
+}
+
+:root {
+  --bg: #fbfbf8;
+  --surface: #fbfbf8;
+  --frame-bg: transparent;
+  --frame-border: transparent;
+  --frame-radius: 0px;
+  --ink: #1d2a35;
+  --body-ink: #2a3640;
+  --muted: #6b7680;
+  --muted-stroke: #7a8792;
+  --muted-bg: #f3f5f6;
+  --muted-border: #8b969e;
+  --box-stroke: #4d5c68;
+  --box-fill: #ffffff;
+  --divider: #d5dbe0;
+
+  --accent: #1f5fbf;
+  --accent-text: #1a4f9e;
+  --accent-bg: #f3f7fb;
+
+  --danger: #d23b2f;
+  --danger-text: #c43328;
+  --danger-bg: #fff6f4;
+
+  --ok: #2e8b57;
+  --sticky: #fff3a6;
+  --board-frame: #d9dde0;
+  --board-frame-inner: #b9c0c5;
+  --tray: #c7ccd0;
+
+  --font-heading: "Kalam", "Long Cang", "Patrick Hand SC", "Noto Sans CJK SC", "Noto Sans SC", "WenQuanYi Micro Hei", "PingFang SC", sans-serif;
+  --font-body: "Kalam", "Long Cang", "Patrick Hand SC", "Noto Sans CJK SC", "Noto Sans SC", "WenQuanYi Micro Hei", "PingFang SC", sans-serif;
+  --font-diagram: "Kalam", "Long Cang", "Patrick Hand SC", "Noto Sans CJK SC", "Noto Sans SC", "WenQuanYi Micro Hei", "PingFang SC", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 819px;
+  height: 1024px;
+  background: #e8ebed;
+  font-family: var(--font-body);
+  font-weight: 400;
+  font-variant-caps: normal;
+  font-feature-settings: "smcp" 0, "c2sc" 0, "pcap" 0;
+  color: var(--body-ink);
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+.card,
+.cover-typo,
+.cover-image {
+  position: relative;
+  width: 819px;
+  height: 1024px;
+  overflow: hidden;
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(ellipse at 30% 20%, rgba(120, 170, 200, 0.07), transparent 55%),
+    radial-gradient(ellipse at 80% 75%, rgba(200, 160, 120, 0.06), transparent 50%);
+}
+
+.card::before,
+.cover-typo::before,
+.cover-image::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 14px solid var(--board-frame);
+  border-radius: 6px;
+  box-shadow: inset 0 0 0 2px var(--board-frame-inner);
+  pointer-events: none;
+  z-index: 4;
+}
+
+.card::after,
+.cover-typo::after,
+.cover-image::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 300px;
+  height: 16px;
+  transform: translateX(-50%);
+  background-color: var(--tray);
+  background-image:
+    linear-gradient(#1f5fbf, #1f5fbf),
+    linear-gradient(#d23b2f, #d23b2f),
+    linear-gradient(#2e8b57, #2e8b57);
+  background-repeat: no-repeat;
+  background-size: 90px 9px, 70px 9px, 55px 9px;
+  background-position: 30px 3px, 135px 3px, 220px 3px;
+  border-radius: 0 0 6px 6px;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.card {
+  padding: 52px 52px 52px 52px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.top-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 18px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.meta::first-letter {
+  color: var(--accent);
+}
+
+h1 {
+  font-family: var(--font-heading);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.28;
+  letter-spacing: 0;
+  color: var(--ink);
+  margin-bottom: 14px;
+}
+
+ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+li {
+  position: relative;
+  padding-left: 34px;
+  font-size: 19.5px;
+  line-height: 1.48;
+  color: var(--body-ink);
+}
+
+li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 4px;
+  width: 24px;
+  height: 24px;
+  background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'><path d='M4 15 L11 23 L25 5' stroke='%232e8b57' stroke-width='4' fill='none' stroke-linecap='round' stroke-linejoin='round'/></svg>")
+    center / contain no-repeat;
+}
+
+.diagram-box {
+  border: none;
+  border-radius: 0;
+  padding: 8px 4px 4px;
+  margin: 12px 0 8px;
+  background: transparent;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.diagram-box svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 430px;
+  overflow: visible;
+}
+
+.diagram-box svg text,
+.cover-story svg text {
+  font-family: var(--font-diagram);
+  font-weight: 400;
+}
+
+.diagram-box svg rect,
+.diagram-box svg circle,
+.diagram-box svg line,
+.diagram-box svg polyline,
+.diagram-box svg polygon,
+.diagram-box svg path,
+.cover-story svg rect,
+.cover-story svg line,
+.cover-story svg polygon {
+  filter: url(#wb-rough);
+}
+
+.bottom-section {
+  border-top: none;
+  padding-top: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.takeaway {
+  position: relative;
+  background: var(--sticky);
+  padding: 16px 20px 14px;
+  transform: rotate(-0.8deg);
+  box-shadow: 3px 5px 10px rgba(0, 0, 0, 0.13);
+  font-size: 20px;
+  line-height: 1.42;
+  color: #2a2a22;
+}
+
+.takeaway::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 50%;
+  width: 86px;
+  height: 22px;
+  transform: translateX(-50%) rotate(2deg);
+  background: rgba(180, 200, 215, 0.55);
+}
+
+.takeaway strong {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--danger-text);
+  margin-right: 6px;
+}
+
+.note {
+  display: none;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--muted);
+  padding: 2px 6px 0;
+}
+
+body.show-note .note {
+  display: block;
+}
+
+.note strong {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  color: var(--body-ink);
+}
+
+.page-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 2px;
+  padding: 0 4px;
+  font-size: 15px;
+  font-weight: 400;
+  color: #7a848c;
+}
+
+/* Cover: image mode */
+.cover-image {
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cover-image img {
+  width: 791px;
+  height: 996px;
+  object-fit: cover;
+  display: block;
+}
+
+/* Cover: typo mode */
+.cover-typo {
+  padding: 58px 58px 52px 58px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cover-eyebrow {
+  font-size: 20px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: var(--accent-text);
+}
+
+.cover-main {
+  margin-top: -8px;
+}
+
+.cover-title {
+  font-family: var(--font-heading);
+  font-size: 54px;
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: 0;
+  color: var(--ink);
+  margin-bottom: 18px;
+}
+
+.cover-subtitle {
+  font-size: 24px;
+  line-height: 1.5;
+  color: #4b5563;
+  max-width: 640px;
+}
+
+.cover-story {
+  margin-top: 28px;
+  border: none;
+  border-radius: 0;
+  padding: 8px 4px;
+  background: transparent;
+}
+
+.cover-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.cover-tag {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--accent-bg);
+  border: 2px solid var(--accent);
+  color: var(--accent-text);
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.cover-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 16px;
+  border-top: none;
+  font-size: 18px;
+  color: var(--muted);
+}
+
+.cover-footer strong {
+  color: var(--danger-text);
+  font-weight: 700;
+}
