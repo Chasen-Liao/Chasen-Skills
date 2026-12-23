@@ -7,7 +7,7 @@ const REPO_ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..
 
 const WHITEBOARD_FILTER = `<svg class="wb-defs" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
   <defs>
-    <filter id="wb-rough" x="-8%" y="-8%" width="116%" height="116%">
+    <filter id="wb-rough" filterUnits="userSpaceOnUse" x="-40" y="-40" width="900" height="700">
       <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3"/>
       <feDisplacementMap in="SourceGraphic" scale="1.35"/>
     </filter>

@@ -1,4 +1,6 @@
+import crypto from "node:crypto";
 import fs from "node:fs";
+import http from "node:http";
 import net from "node:net";
 import os from "node:os";
 import path from "node:path";
@@ -59,20 +61,164 @@ async function waitForWsUrl(port, timeoutMs = 10000) {
   throw new Error("Timed out waiting for headless Chrome DevTools endpoint");
 }
 
-function createCdpClient(wsUrl) {
+function createBuiltinWebSocket(wsUrl) {
+  const url = new URL(wsUrl);
+  const listeners = { open: [], message: [], error: [], close: [] };
+  const socketState = { closed: false, socket: null };
+
+  const emit = (type, event) => {
+    for (const fn of listeners[type]) fn(event);
+  };
+
+  const req = http.request({
+    hostname: url.hostname,
+    port: url.port,
+    path: `${url.pathname}${url.search}`,
+    headers: {
+      Connection: "Upgrade",
+      Upgrade: "websocket",
+      "Sec-WebSocket-Version": "13",
+      "Sec-WebSocket-Key": crypto.randomBytes(16).toString("base64"),
+    },
+  });
+
+  req.on("upgrade", (_res, socket, head) => {
+    socketState.socket = socket;
+    let buffer = Buffer.from(head);
+    const consume = () => {
+      while (buffer.length >= 2) {
+        const opcode = buffer[0] & 0x0f;
+        const masked = (buffer[1] & 0x80) !== 0;
+        let payloadLen = buffer[1] & 0x7f;
+        let offset = 2;
+        if (payloadLen === 126) {
+          if (buffer.length < 4) return;
+          payloadLen = buffer.readUInt16BE(2);
+          offset = 4;
+        } else if (payloadLen === 127) {
+          if (buffer.length < 10) return;
+          payloadLen = Number(buffer.readBigUInt64BE(2));
+          offset = 10;
+        }
+        const maskLen = masked ? 4 : 0;
+        if (buffer.length < offset + maskLen + payloadLen) return;
+        let payload = buffer.subarray(offset + maskLen, offset + maskLen + payloadLen);
+        if (masked) {
+          const mask = buffer.subarray(offset, offset + 4);
+          payload = Buffer.from(payload);
+          for (let i = 0; i < payload.length; i++) payload[i] ^= mask[i % 4];
+        }
+        buffer = buffer.subarray(offset + maskLen + payloadLen);
+        if (opcode === 0x8) {
+          socket.end();
+          return;
+        }
+        if (opcode === 0x9) {
+          const mask = crypto.randomBytes(4);
+          const frame = Buffer.alloc(2 + 4 + payload.length);
+          frame[0] = 0x8a;
+          frame[1] = 0x80 | payload.length;
+          mask.copy(frame, 2);
+          for (let i = 0; i < payload.length; i++) frame[6 + i] = payload[i] ^ mask[i % 4];
+          socket.write(frame);
+          continue;
+        }
+        if (opcode === 0x1 || opcode === 0x2) {
+          emit("message", { data: payload.toString("utf8") });
+        }
+      }
+    };
+    socket.on("data", (chunk) => {
+      buffer = Buffer.concat([buffer, chunk]);
+      consume();
+    });
+    socket.on("error", (err) => emit("error", err));
+    socket.on("close", () => {
+      socketState.closed = true;
+      emit("close", {});
+    });
+    if (head.length) consume();
+    emit("open", {});
+  });
+  req.on("error", (err) => emit("error", err));
+  req.end();
+
+  return {
+    addEventListener(type, fn) {
+      listeners[type]?.push(fn);
+    },
+    send(text) {
+      const socket = socketState.socket;
+      if (!socket || socketState.closed) throw new Error("CDP WebSocket is not open");
+      const payload = Buffer.from(String(text));
+      const mask = crypto.randomBytes(4);
+      const headerLen = payload.length < 126 ? 2 : payload.length < 65536 ? 4 : 10;
+      const frame = Buffer.alloc(headerLen + 4 + payload.length);
+      frame[0] = 0x81;
+      if (payload.length < 126) {
+        frame[1] = 0x80 | payload.length;
+      } else if (payload.length < 65536) {
+        frame[1] = 0x80 | 126;
+        frame.writeUInt16BE(payload.length, 2);
+      } else {
+        frame[1] = 0x80 | 127;
+        frame.writeBigUInt64BE(BigInt(payload.length), 2);
+      }
+      mask.copy(frame, headerLen);
+      for (let i = 0; i < payload.length; i++) frame[headerLen + 4 + i] = payload[i] ^ mask[i % 4];
+      socket.write(frame);
+    },
+    close() {
+      socketState.closed = true;
+      try { socketState.socket?.end(); } catch {}
+    },
+  };
+}
+
+function openCdpSocket(wsUrl) {
+  if (typeof WebSocket === "function") return new WebSocket(wsUrl);
+  return createBuiltinWebSocket(wsUrl);
+}
+
+function createCdpClient(wsUrl, commandTimeoutMs = 20000) {
   return new Promise((resolve, reject) => {
-    const ws = new WebSocket(wsUrl);
+    const ws = openCdpSocket(wsUrl);
     let nextId = 1;
+    let opened = false;
     const pending = new Map();
     const listeners = new Map();
 
+    const failAll = (err) => {
+      for (const item of pending.values()) {
+        clearTimeout(item.timer);
+        item.rej(err);
+      }
+      pending.clear();
+      for (const item of listeners.values()) {
+        clearTimeout(item.timer);
+        item.rej(err);
+      }
+      listeners.clear();
+    };
+
     ws.addEventListener("open", () => {
+      opened = true;
       resolve({
         send(method, params = {}) {
           const id = nextId++;
           return new Promise((res, rej) => {
-            pending.set(id, { res, rej });
-            ws.send(JSON.stringify({ id, method, params }));
+            const timer = setTimeout(() => {
+              pending.delete(id);
+              rej(new Error(`Timeout waiting for CDP reply ${method}`));
+            }, commandTimeoutMs);
+            pending.set(id, { res, rej, timer });
+            try {
+              ws.send(JSON.stringify({ id, method, params }));
+            } catch (err) {
+              clearTimeout(timer);
+              pending.delete(id);
+              rej(err);
+            }
           });
         },
         once(eventName, timeoutMs = 8000) {
@@ -81,9 +227,13 @@ function createCdpClient(wsUrl) {
               listeners.delete(eventName);
               rej(new Error(`Timeout waiting for CDP event ${eventName}`));
             }, timeoutMs);
-            listeners.set(eventName, (params) => {
-              clearTimeout(timer);
-              res(params);
+            listeners.set(eventName, {
+              timer,
+              rej,
+              resolve(params) {
+                clearTimeout(timer);
+                res(params);
+              },
             });
           });
         },
@@ -96,19 +246,39 @@ function createCdpClient(wsUrl) {
     ws.addEventListener("message", (event) => {
       const msg = JSON.parse(String(event.data));
       if (msg.id && pending.has(msg.id)) {
-        const { res, rej } = pending.get(msg.id);
+        const item = pending.get(msg.id);
         pending.delete(msg.id);
-        if (msg.error) rej(new Error(msg.error.message));
-        else res(msg.result);
+        clearTimeout(item.timer);
+        if (msg.error) item.rej(new Error(msg.error.message));
+        else item.res(msg.result);
       } else if (msg.method && listeners.has(msg.method)) {
-        const fn = listeners.get(msg.method);
+        const item = listeners.get(msg.method);
         listeners.delete(msg.method);
-        fn(msg.params);
+        item.resolve(msg.params);
       }
     });
 
-    ws.addEventListener("error", reject);
+    const onDisconnect = (err) => {
+      if (!opened) reject(err);
+      else failAll(err);
+    };
+    ws.addEventListener("error", () => onDisconnect(new Error("CDP WebSocket error")));
+    ws.addEventListener("close", () => onDisconnect(new Error("CDP WebSocket closed")));
   });
+}
+
+async function stopBrowser(proc) {
+  if (!proc || proc.exitCode !== null) return;
+  const exited = new Promise((resolve) => proc.once("exit", resolve));
+  try { proc.kill("SIGTERM"); } catch {}
+  const timedOut = await Promise.race([
+    exited.then(() => false),
+    new Promise((resolve) => setTimeout(() => resolve(true), 1500)),
+  ]);
+  if (timedOut && proc.exitCode === null) {
+    try { proc.kill("SIGKILL"); } catch {}
+    await Promise.race([exited, new Promise((resolve) => setTimeout(resolve, 1500))]);
+  }
 }
 
 async function capturePages(browserBin, entries, outDir, size) {
@@ -128,12 +298,15 @@ async function capturePages(browserBin, entries, outDir, size) {
     ],
     { stdio: "ignore" }
   );
+  const spawnFailed = new Promise((_, reject) => {
+    proc.once("error", reject);
+  });
 
   let client = null;
   const outputs = [];
 
   try {
-    const wsUrl = await waitForWsUrl(port);
+    const wsUrl = await Promise.race([waitForWsUrl(port), spawnFailed]);
     client = await createCdpClient(wsUrl);
     await client.send("Page.enable");
     await client.send("Runtime.enable");
@@ -167,11 +340,7 @@ async function capturePages(browserBin, entries, outDir, size) {
     if (client) {
       try { client.close(); } catch {}
     }
-    if (proc.exitCode === null) {
-      const exited = new Promise((r) => proc.once("exit", r));
-      try { proc.kill("SIGTERM"); } catch {}
-      await Promise.race([exited, new Promise((r) => setTimeout(r, 1500))]);
-    }
+    await stopBrowser(proc);
     try {
       fs.rmSync(profileDir, { recursive: true, force: true, maxRetries: 3, retryDelay: 120 });
     } catch {
